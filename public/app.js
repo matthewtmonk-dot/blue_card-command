@@ -4,10 +4,10 @@ let mic,S,prev,timeout,ctx,processor,next=0,holding=false
 function send(a,b,d,l,zone){if(socket.connected)socket.emit('act',{a,b,d,l,zone})}
 function warn(t){$('toast').textContent=t;clearTimeout(timeout);timeout=setTimeout(()=>$('toast').textContent='',5000)}
 socket.on('warn',warn)
-socket.on('disconnect',()=>{html('phase','Offline');release();warn('Connection lost • reconnecting')})
+socket.on('disconnect',()=>{if(expired)return;stopReplay();html('phase','Offline');release();warn('Connection lost • reconnecting')})
 function time(t){return [Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')}
-function resetDrill(){if(S.phase==='Ready'||confirm('Clear this drill and timeline?'))send('reset',+$('scene').value);else $('scene').value=S.i}
-function downloadLog(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)]));a.download='drill.json';a.click()}
+function resetDrill(){if(confirm('Start a new session? This disconnects guests, replaces QR codes and clears all recordings, notes and actions.'))send('reset',+$('scene').value);else $('scene').value=S.i}
+function downloadLog(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)]));a.download='drill-'+S.session+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const button=(a,t)=>'<button onclick="send(\''+a+'\')">'+t+'</button> '
 const card=(title,p,buttons='',alert=false)=>'<div class="panel call '+(alert?'alert':'')+'"><small>'+title+'</small><p>'+p+'</p>'+buttons+'</div>'
 socket.on('state',s=>{
@@ -16,12 +16,11 @@ socket.on('state',s=>{
  let options=s.jobs.map(j=>'<option>'+j+'</option>').join('')
  html('job',options);html('duty',options);html('target',role.slice(0,4).map((x,n)=>'<option value="'+n+'">'+x+'</option>').join(''))
  html('scene',s.scenes.map((v,n)=>'<option value="'+n+'">'+v[0]+' • '+v[2]+'</option>').join(''))
- html('qr',s.urls.map(([url,img])=>'<div><img src="'+img+'"><p>'+url+'</p></div>').join('')||'No LAN address. Connect to Wi-Fi and restart.')
  $('picker').open=!u;$('setup').open=phase==='Ready'
  }
  if(S?.phase==='Ready'&&live)$('setup').open=false
  if(S?.r!==r&&u)$('picker').open=false
- boardUpdate(s);S=s
+ updateReview(s);boardUpdate(s);S=s
  show('host',s.host);$('scene').value=i;$('speed').value=s.speed
  html('phase',phase);html('clock',time(t));html('start',live?'Pause':phase==='Ready'?'Start dispatch':'Resume');$('start').disabled=review
  html('release',units.map((v,n)=>v.seated?'<button onclick="send(\'free\','+n+')">Release '+v.name+'</button>':'').join(''))
@@ -57,12 +56,14 @@ socket.on('state',s=>{
  html('channel','TAC 1 • '+((s.tx===5?'Instructor':role[s.tx])||'Clear'))
  let speaking=holding&&s.tx===(r<0?5:r)
  $('talk').classList.toggle('live',speaking);html('talk',speaking?'Transmitting':s.tx!=null?(s.tx===5?'Instructor':role[s.tx])+' on air':'Hold to talk')
- $('talk').disabled=!processor||(!u&&!s.host)
+ $('talk').disabled=review||!processor||(!u&&!s.owner)
 })
 async function enableAudio(){
  try{
  ctx ||= new AudioContext({sampleRate:24000});await ctx.resume()
- if(processor)return
+ if(processor||!S.radio)return
+ if(!S.owner&&S.host){html('audio','Listening');return}
+ if(!confirm('Push-to-talk transmissions are recorded for instructor replay and may be downloaded. Enable the microphone?'))return
  let stream=mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true}})
  if(!S.radio){stream.getTracks().forEach(x=>x.stop());return}
  processor=ctx.createScriptProcessor(2048,1,1)
@@ -72,15 +73,17 @@ async function enableAudio(){
  }catch(e){warn('Microphone unavailable. Check HTTPS and mic permissions or use physical radios.')}
 }
 socket.on('pcm',data=>{
- if(!ctx)return
+ if(!ctx||playing||!S?.radio)return
  let a=new Float32Array(data),b=ctx.createBuffer(1,a.length,24000);b.copyToChannel(a,0)
  let src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination)
  next=Math.max(ctx.currentTime+.02,next);src.start(next);next+=b.duration
 })
 function release(){if(holding)socket.emit('up');holding=false}
-$('talk').onpointerdown=e=>{if(S.tx!=null||!socket.connected)return;ctx.resume();$('talk').setPointerCapture(e.pointerId);holding=true;socket.emit('down')}
+$('talk').onpointerdown=e=>{if(S.tx!=null||!socket.connected)return;stopReplay();ctx.resume();$('talk').setPointerCapture(e.pointerId);holding=true;socket.emit('down')}
 $('talk').oncontextmenu=e=>e.preventDefault()
 for(let a of ['pointerup','pointercancel','lostpointercapture'])$('talk').addEventListener(a,release)
 window.addEventListener('blur',release)
 
-socket.on('connect_error',e=>warn(e.message))
+socket.on('connect_error',e=>{warn(e.message);if(e.message.includes('invitation')){html('phase','Invalid link');html('title','<h1>Invitation required</h1>Scan the current session QR or open the full instructor link.')}})
+
+setupReview()

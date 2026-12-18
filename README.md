@@ -16,7 +16,7 @@ GitHub stores the code. Active drills need a running Node server with Socket.IO.
 
 ## Run on local Wi-Fi
 
-Install Node.js 22 or 24 LTS. In the source folder run `npm ci`, then `npm start`. Prepackaged offline builds include dependencies. See [local setup](README.txt) for Wi-Fi, self-signed certificate warnings and troubleshooting. Use a trusted private network. LAN mode permits anyone on the network to connect.
+Install Node.js 22 or 24 LTS. In the source folder run `npm ci`, then `npm start`. Prepackaged offline builds include dependencies. See [local setup](README.txt) for Wi-Fi, self-signed certificate warnings and troubleshooting. Use a trusted private network. LAN mode requires the current invitation.
 
 ## Instructor workflow
 
@@ -25,8 +25,34 @@ Install Node.js 22 or 24 LTS. In the source folder run `npm ci`, then `npm start
 - Select the unit, task, destination and objective. A pending order appears alongside the crew's current position. The crew confirms its read-back and starts the assigned action. The marker moves at action start. An unacknowledged action uses the task default.
 - Crews can confirm location. The instructor can correct an arrived unit with **Place unit**. These are simulated positions, not GPS. Floor sketches are illustrative. Each building has one shared primary search, not per-room clearance. Instructor-only details include unreported findings, hidden victims and exercise timers.
 - **Add a timed task** offers session-only additions. For permanent changes edit [tasks.json](tasks.json) and restart. Each array lists seconds, default location and optional completion location. Use an exterior label from [plan.js](plan.js), or current, fire or search. Custom tasks track time and status without changing outcomes. Keep built-in task names for scripted events.
-- Choose **End & review** and **Save log** before resetting. Voice is relayed without recording. Radio reports are self-confirmed.
+- Choose **End & review** and **Save log** before resetting. Radio reports are self-confirmed.
 
 ## Scope
 
 Independent practice, unaffiliated with Blue Card. Review with department instructors. No operational use. Timing and consequences are fictional. The task menu is a starter set, not a complete standard. [Phoenix Regional Command Procedures, M.P. 201.01](https://www.phoenix.gov/firesite/Documents/20101.pdf) informed the radio prompts, transfer sequence and crew management terminology, especially pp. 21–22. See [instructor notes with spoilers](README.txt). Run `npm test` for scenario and board checks.
+
+## Session and evaluation controls
+
+Choose the scenario before sharing the crew QR. New session or changing
+scenarios clears seats, notes, clips and history and issues fresh invitations.
+Give the separate private evaluator QR only to trusted staff. Close it before
+projecting your screen. Never share the host link. Revoke evaluator access
+disconnects all evaluators and replaces their invitation. The instructor count
+is live browser connections including hosts, not verified identities. Switching
+tabs or reconnecting can affect it. Staff joins and exits appear in the timeline.
+
+The host can tap a dot, then its destination, or drag it. Cross out and Remove
+dot affect the board only. Restore, move, a new location report or a new action
+brings the dot back. Crew status remains visible for accountability.
+Evaluators see the board, add shared time-stamped notes and replay radio clips.
+Press Listen live for incoming audio. Use headphones. A new transmission
+interrupts replay. Click the latest call for instant replay, expand Timeline
+for older calls or Play all to hear clips back-to-back in transmission order.
+
+Get participants' permission before enabling recorded browser radio. All keyed
+browser transmissions, including pre-drill checks, can be reviewed and saved
+by instructors. Physical radios are never captured. Server memory holds up to
+one hour of speech per session, 30 seconds per transmission. After that storage
+limit, live radio continues without further recording. Save WAV for combined
+audio without silent gaps and Save log for the JSON timeline and notes before
+starting another session or stopping the server. Handle exports privately.

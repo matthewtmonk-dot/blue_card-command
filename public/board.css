@@ -10,3 +10,14 @@
 strong{display:inline-block;background:#6ccfff;color:#0a1928;border-radius:4px;font:bold 13px monospace;padding:3px 6px;margin:2px}
 .m1{background:#75ebc8}.m2{background:#cfb0ff}.m3{background:#ffb570}.m4{background:#f9e885}
 @media(max-width:810px){.tactical{display:block}.yard{grid-template-columns:repeat(3,1fr)}.level{margin-right:7px;gap:5px}.zone{font-size:11px}#map{padding:6px}}
+.observer .owner,.observer #talk{display:none!important}
+header{position:sticky;top:0;z-index:4}header .bar{padding:9px 0}
+.review{padding:10px 14px}.review button,.review input{padding:7px 10px}.review details{padding:0 8px;margin-top:7px}.review form{margin-top:7px}.review input{min-width:100px}
+#roster{flex:1}#qr>div,#staffQR>div{max-width:360px;width:100%;overflow-wrap:anywhere}a{color:#9ed2ff}
+.sides{display:grid;grid-template-columns:12% 1fr 12%;align-items:stretch}
+.sides>div{min-width:0}.outline{text-align:center}.outline>.zone,.sides>.zone{border:1px dashed #6285ab;min-height:34px;background:#092035}
+.level{margin:8px 6px;gap:4px}.rooms{transform:none;box-shadow:2px 3px #416689}
+.zone{cursor:pointer}.zone:hover{background:#29567a}
+.dot{position:relative;border-radius:50%;width:30px;height:30px;line-height:24px;text-align:center;cursor:grab;padding:3px;font-size:12px}
+.dot.cross:after{content:'×';position:absolute;inset:0;font-size:37px;line-height:31px;color:#b20c21;text-shadow:0 0 2px white}
+@media(max-width:500px){.sides{grid-template-columns:14% 1fr 14%}.sides>.zone{padding:2px}.dot{width:23px;height:23px;font-size:10px;line-height:17px}.level{display:block}.rooms .zone{padding:2px}.bar{gap:5px}}

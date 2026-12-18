@@ -23,7 +23,7 @@ Physical radios are the default. For in-browser audio, the instructor must
 select Browser push-to-talk first. Then enable radio on each device and grant mic access. Use headphones, hold the
 button, wait for Transmitting, speak, release. One sender at a time, 30 s limit.
 The mic remains open while enabled but only transmits while keyed. Close the
-tab to turn off the mic. No audio stored. Anyone on the LAN with the address
+tab to turn off the mic. Anyone with the current crew invitation
 can join and listen. Some mobile browsers block untrusted certificates or mic
 access. Use physical radios on an approved training channel if necessary.
 
@@ -36,7 +36,7 @@ after a find. Evacuation and Patient care are separate jobs. Check extension,
 Pull ceiling or Roof report can uncover concealed fire. Raise stick separately.
 Battalion requests the briefing, Engine 1 gives it, Battalion acknowledges
 and announces command. End & review reveals missed occupants and objectives.
-Save log before resetting. Reset retains seats and clears the timeline.
+Save log before resetting. New session clears seats, notes and recorded audio.
 All state is in memory. No speech analysis, automated grading or live sensors.
 
 Instructor notes and spoilers
@@ -54,3 +54,29 @@ Review with a qualified instructor under your current local SOPs. Prompts draw
 on Phoenix Regional Command Procedures M.P. 201.01 (01/18), initial radio
 report, follow-up and transfer sections. This is not a verified Blue Card course.
 https://www.phoenix.gov/firesite/Documents/20101.pdf
+
+## Session and evaluation controls
+
+Choose the scenario before sharing the crew QR. New session or changing
+scenarios clears seats, notes, clips and history and issues fresh invitations.
+Give the separate private evaluator QR only to trusted staff. Close it before
+projecting your screen. Never share the host link. Revoke evaluator access
+disconnects all evaluators and replaces their invitation. The instructor count
+is live browser connections including hosts, not verified identities. Switching
+tabs or reconnecting can affect it. Staff joins and exits appear in the timeline.
+
+The host can tap a dot, then its destination, or drag it. Cross out and Remove
+dot affect the board only. Restore, move, a new location report or a new action
+brings the dot back. Crew status remains visible for accountability.
+Evaluators see the board, add shared time-stamped notes and replay radio clips.
+Press Listen live for incoming audio. Use headphones. A new transmission
+interrupts replay. Click the latest call for instant replay, expand Timeline
+for older calls or Play all to hear clips back-to-back in transmission order.
+
+Get participants' permission before enabling recorded browser radio. All keyed
+browser transmissions, including pre-drill checks, can be reviewed and saved
+by instructors. Physical radios are never captured. Server memory holds up to
+one hour of speech per session, 30 seconds per transmission. After that storage
+limit, live radio continues without further recording. Save WAV for combined
+audio without silent gaps and Save log for the JSON timeline and notes before
+starting another session or stopping the server. Handle exports privately.
