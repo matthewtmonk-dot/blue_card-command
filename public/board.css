@@ -21,3 +21,9 @@ header{position:sticky;top:0;z-index:4}header .bar{padding:9px 0}
 .dot{position:relative;border-radius:50%;width:30px;height:30px;line-height:24px;text-align:center;cursor:grab;padding:3px;font-size:12px}
 .dot.cross:after{content:'×';position:absolute;inset:0;font-size:37px;line-height:31px;color:#b20c21;text-shadow:0 0 2px white}
 @media(max-width:500px){.sides{grid-template-columns:14% 1fr 14%}.sides>.zone{padding:2px}.dot{width:23px;height:23px;font-size:10px;line-height:17px}.level{display:block}.rooms .zone{padding:2px}.bar{gap:5px}}
+.frame{overflow:hidden;margin-top:14px;border-radius:12px 12px 0 0;background:#0b1118}
+.frame .photo{margin:0;border-radius:0;transform:scale(1.024);background-repeat:no-repeat}
+.sceneCaption{background:#1b3046;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-radius:0 0 10px 10px;font-size:14px}
+.sceneCaption span{color:#bbd4eb}
+#camera{max-width:480px;margin:auto}
+#visual{scroll-margin-top:105px}

@@ -80,3 +80,29 @@ one hour of speech per session, 30 seconds per transmission. After that storage
 limit, live radio continues without further recording. Save WAV for combined
 audio without silent gaps and Save log for the JSON timeline and notes before
 starting another session or stopping the server. Handle exports privately.
+
+## Crew photos and shot list
+
+Open **Crew camera** in the instructor or evaluator view to follow a unit.
+The photo library link opens the instructor gallery with spoilers. Its
+[CSV shot list](public/shot-list.csv) contains 65 included views and 144
+additional image prompts. Filter by building and availability. Use the
+included front and interior views as visual references for new generations.
+
+Choose 360 size-up for a 30-second simulated walk from A to B, C, D and A.
+Forcible entry is an optional timed rear-door action. Make entry, search,
+attack, roof, extension, victim and support actions change the crew view.
+The front changes with worsening fire and knockdown. Other views are
+illustrations of a moment in the drill. Side and roof views use initial
+conditions unless you add after-knockdown variants. Shared support shots,
+search corridors and entry scenes can represent multiple locations. Room
+layouts and exact fire locations may differ from the schematic. Never use
+these AI illustrations to evaluate tool technique or operational safety.
+
+To replace or expand a shot, save one landscape JPEG with the exact listed
+filename in public/photos/custom and restart the server. Prefer 1536 × 1024.
+Specific action overrides take priority while a task runs. Room overrides
+fill ordinary interior search views. Findings take priority over search.
+The gallery and images are static training material accessible to anyone
+who can reach the app. Do not use real patient images or private media.
+Regenerate the prompt catalog after editing library.js with node library.js.

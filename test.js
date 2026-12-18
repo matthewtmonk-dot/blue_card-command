@@ -51,3 +51,28 @@ doIt(0,'mark',1,'hide')
 doIt(0,'move',1,'On deck')
 assert.equal(state().units[1].mark,'')
 console.log('Recording, evaluator permissions and marker handling passed')
+const {shot,tileInfo}=require('./public/views')
+const catalog=require('./public/catalog.json')
+assert.equal(new Set(catalog.map(x=>x.filename)).size,catalog.length)
+assert.equal(catalog.filter(x=>x.ready).length,65)
+for(let i=0;i<4;i++){
+ reset(i);doIt(0,'toggle');run(20)
+ const expect=(key,n=0)=>{
+ const s=view(n,false),u=s.units[n]
+ assert.equal(shot(s,u),key)
+ const {file,k,cols,rows}=tileInfo(i,key)
+ assert(k>=0&&k<cols*rows)
+ assert(require('fs').existsSync('./public/photos/'+file+'.png'))
+ }
+ expect('front');doIt(0,'job','360 size-up');expect('left');run(10);expect('rear');run(10);expect('right');run(10);expect('front')
+ doIt(0,'job','Forcible entry');expect('force');run(24);expect('entry')
+ doIt(0,'job','Fire attack');expect('attack')
+ doIt(1,'job','Primary search');expect('search',1);run(25);expect('found',1);expect('attack')
+ doIt(1,'report');doIt(1,'job','Primary search');run(45)
+ if(i===1||i===2)expect('second',1)
+ run(21);expect('controlled');expect('after',2)
+ doIt(3,'job','Roof report');expect('roof',3)
+ doIt(2,'job','Pull ceiling');expect('search',2);run(25);expect('extension',2)
+ reset(i);run(310);expect('growth')
+}
+console.log('All scene sequences and 65 included catalog records passed')

@@ -20,15 +20,17 @@ socket.on('state',s=>{
  }
  if(S?.phase==='Ready'&&live)$('setup').open=false
  if(S?.r!==r&&u)$('picker').open=false
- updateReview(s);boardUpdate(s);S=s
+ const focusPhoto=here&&live&&!s.host&&S?.r===r&&(u.doing!==S.units[r].doing||u.cue&&u.cue!==S.units[r].cue||u.zone!==S.units[r].zone)
+ updateReview(s);boardUpdate(s);S=s;renderCamera()
  show('host',s.host);$('scene').value=i;$('speed').value=s.speed
  html('phase',phase);html('clock',time(t));html('start',live?'Pause':phase==='Ready'?'Start dispatch':'Resume');$('start').disabled=review
  html('release',units.map((v,n)=>v.seated?'<button onclick="send(\'free\','+n+')">Release '+v.name+'</button>':'').join(''))
  html('seat',u?u.name+' • Change unit':'Choose a unit')
  html('roles',units.map((v,n)=>'<button class="'+(r===n?'active':'')+'" '+(v.seated?'disabled':'')+' onclick="send(\'join\','+n+')">'+v.name+'</button>').join(''))
  html('title','<small>Structure fire &nbsp; / &nbsp; '+scene[0]+' &nbsp; / &nbsp; TAC 1</small><h1>'+scene[1]+'</h1>'+scene[2])
+ if(window.cachedSite!==sites[i]&&u){window.cachedSite=sites[i];for(const file of ['scenes','photos/'+sites[i],'photos/support','photos/sides']){const img=new Image();img.src='/'+file+'.png'}}
  let eta=u?u.eta-t:20-t
- html('visual',here||review||!u&&s.host?'<div class="photo '+(here&&live&&!s.conditions.includes('knocked')?'burn':'')+'" style="--x:'+ [18,75,48,27][i]+'%;--y:'+[56,37,46,58][i]+'%;--strength:'+(s.conditions==='Working fire'?0.55:1)+';background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"><span>ARRIVAL VIEW &nbsp; / &nbsp; '+(review?s.conditions:here?s.conditions:'Preview')+'</span></div>':'<div class="route"><small>'+(!u?'Select a role':phase==='Ready'?'Awaiting dispatch':eta<=10?'Approaching':'Responding')+'</small><h1>'+(u?time(Math.max(0,eta)):'TAC 1')+'</h1>Arrival countdown</div>')
+ html('visual',here||review||!u&&s.host?sceneView(s,u):'<div class="route"><small>'+(!u?'Select a role':phase==='Ready'?'Awaiting dispatch':eta<=10?'Approaching':'Responding')+'</small><h1>'+(u?time(Math.max(0,eta)):'TAC 1')+'</h1>Arrival countdown</div>')
  let p=''
  if(review)p=card('Debrief',[
  ['Initial report',s.initial],['Follow-up',s.follow],['Command transferred',ic===4],['Primary complete',s.search===100],['Main fire controlled',s.attack],['Extension controlled',s.fixed],['All patients treated',s.people.every(x=>x.state==='Treated')]].map(([k,v])=>(v?'✓ ':'○ ')+k).join('<br>')+'<br>'+s.people.map((v,j)=>'Victim '+(j+1)+' • '+v.state).join('<br>'))
@@ -44,6 +46,7 @@ socket.on('state',s=>{
  if(!p)p=card(cmd?'Command channel':'On scene',cmd?'Track crews, request progress reports and reassess strategy. Assign outstanding tasks by radio.':'Announce arrival and location. Confirm your assignment. Give conditions, actions and needs as they change.',button('can','CAN update sent'))
  }
  html('prompt',p)
+ if(focusPhoto&&innerWidth<=760)requestAnimationFrame(()=>$('visual').scrollIntoView({block:'start'}))
  show('orders',cmd&&live);show('actions',here&&live&&r!==4)
  if(u){
  if(prev!==u.task){prev=u.task;if(prev)$('job').value=prev}
@@ -87,3 +90,10 @@ window.addEventListener('blur',release)
 socket.on('connect_error',e=>{warn(e.message);if(e.message.includes('invitation')){html('phase','Invalid link');html('title','<h1>Invitation required</h1>Scan the current session QR or open the full instructor link.')}})
 
 setupReview()
+function renderCamera(){
+ if(!S?.host||!$('monitor').open)return
+ const v=S.units[$('watch').selectedIndex]
+ html('camera',S.t<v.eta?'<p>'+v.name+' • arrival in '+time(v.eta-S.t)+'</p>':sceneView(S,v))
+}
+$('watch').onchange=renderCamera
+$('monitor').ontoggle=renderCamera

@@ -17,6 +17,7 @@
 <section class="panel review"><div class=row><small id=roster></small><button id=last onclick="replay(S.clips.length-1)"></button><span class=row id=clipControls><button onclick="replay(0,true)">Play all</button><button id=saveAudio onclick="saveAudio()">WAV</button></span><span id=now class=green></span><button id=stop class=hide onclick="stopReplay()">Stop</button></div>
 <form id=noteForm class=row><input class=grow id=note maxlength=200 placeholder="Timestamped evaluator note • shared with instructors" required><button>+ Note</button></form>
 <details id=timeline><summary id=clipSummary>Timeline</summary><div id=history class=log></div></details></section>
+<details id=monitor><summary>Crew camera • follow a unit</summary><div class=row><select id=watch><option>Engine 1</option><option>Engine 2</option><option>Engine 3</option><option>Ladder 1</option><option>Battalion 1</option></select><a href="/library.html" target="_blank" rel="noopener">Photo library & prompts</a></div><div id=camera></div></details>
 <details open><summary>Instructor • live command board</summary>
 <div class=tactical><div id=map></div><div id=tracking></div></div>
 <p class="muted owner">Drag a dot or tap a unit and then its destination. Sketch only • B left, D right. Markers show the last reported or simulated position. Arrows show orders. Placement overrides the current marker.</p>
@@ -32,4 +33,4 @@
 <section class=panel><small>Accountability</small><h2 id=ic></h2><div id=board></div></section><section class=panel><small>Incident timeline</small><div class=log id=log></div></section></div></div>
 <p class=muted>Independent simulation • Synthetic arrival photos and fictional timing. Follow department procedures. Radio reports are self-confirmed.</p></main>
 <div id=toast></div><footer id=radioBar class=hide><div class=bar><small id=channel>TAC 1</small><button id=audio onclick="enableAudio()">Enable radio</button><button id=talk disabled>Hold to talk</button></div></footer>
-<script src="/socket.io/socket.io.js"></script><script src="/board.js"></script><script src="/review.js"></script><script src="/app.js"></script></html>
+<script src="/socket.io/socket.io.js"></script><script src="/board.js"></script><script src="/review.js"></script><script src="/views.js"></script><script src="/app.js"></script></html>

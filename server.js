@@ -5,6 +5,7 @@ const scenes=[
 ['Medium','806 Grant Avenue','Duplex • upstairs fire','east bedroom','shared attic'],
 ['Large','220 Lake Drive','Apartments • balcony fire','unit 204','floor void'],
 ['Mega','950 Industrial Way','Retail warehouse • loading bay','stockroom','roof space']]
+const custom=require('fs').readdirSync(__dirname+'/public/photos/custom').filter(n=>/^[a-z]+-[a-z0-9-]+[.]jpg$/.test(n))
 const plan=require('./plan'),tasks=require('./tasks.json')
 const jobs=Object.fromEntries(Object.entries(tasks).map(([name,[seconds]])=>[name,seconds]))
 const destination=(task,u)=>{const z=tasks[task][1];return z==='current'?u.zone:z==='search'||z==='fire'?s.plan[z]:z}
@@ -54,6 +55,9 @@ function tick(){
  s.units.forEach(u=>{
  if(u.eta===s.t)log(u.name+' on scene')
  if(!u.doing)return
+ if(u.doing==='360 size-up'&&[10,20].includes(s.t-u.started)){
+ u.zone=s.t-u.started===10?'Side C':'Side D';log(u.name+' • '+u.zone)
+ }
  if(u.doing==='Primary search'){
  s.search++
  let k=[25,70].indexOf(s.search),p=s.people[k]
@@ -73,7 +77,7 @@ function tick(){
 }
 function view(r,host){
  let full=s.phase==='Review'||host
- return {...s,radio,role,scenes,jobs:Object.keys(jobs),defaults:Object.fromEntries(Object.keys(tasks).map(k=>[k,destination(k,{zone:"Side A"})])),r,host,urls:host?urls:[],tx:tx?.host&&tx.r<0?5:tx?.r,
+ return {...s,custom,knocked:!!s.attack,contained:!!s.fixed,radio,role,scenes,jobs:Object.keys(jobs),defaults:Object.fromEntries(Object.keys(tasks).map(k=>[k,destination(k,{zone:"Side A"})])),r,host,urls:host?urls:[],tx:tx?.host&&tx.r<0?5:tx?.r,
  ext:full?s.ext:undefined,attack:full?s.attack:undefined,fixed:full?s.fixed:undefined,
  conditions:s.t<20?'Response':s.ext&&!s.fixed&&s.t-s.ext>=150?'Extension spreading':!s.attack&&s.heat>=300?'Heavy involvement':s.attack?'Main body knocked down':'Working fire',
  people:s.people.map(p=>full||p.byFinder===role[r]||p.reported?p:null).filter(Boolean),
@@ -99,7 +103,7 @@ function act(c,{a,b,d,l,zone}){
  if(c.host){
  if(a==='radio'){finishRadio();radio=!!b;log(radio?'Browser radio enabled':'Physical radios only');return}
  if(a==='move'&&Number.isInteger(b)&&s.units[b]&&s.plan.zones.includes(d)&&s.t>=s.units[b].eta){
- s.units[b].mark="";s.units[b].zone=d;log('Instructor placed '+role[b]+' at '+d);return
+ s.units[b].repositioned=true;s.units[b].mark="";s.units[b].zone=d;log('Instructor placed '+role[b]+' at '+d);return
  }
  if(a==='mark'&&Number.isInteger(b)&&s.units[b]&&['cross','hide',''].includes(d)){
  s.units[b].mark=d;log(role[b]+' marker • '+(d||'restored'));return
@@ -135,7 +139,7 @@ function act(c,{a,b,d,l,zone}){
  owners[b]=c.idKey;clients[b]=c;c.r=b;return
  }
  if(!u||s.phase!=='Live'||s.t<u.eta)return
- if(a==='position'&&s.plan.zones.includes(b)){u.mark="";u.zone=b;log(u.name+' confirmed '+b);return}
+ if(a==='position'&&s.plan.zones.includes(b)){u.repositioned=true;u.mark="";u.zone=b;log(u.name+' confirmed '+b);return}
  let note=x=>log(u.name+' · '+x)
  if(a==='command'&&r===0&&s.ic<0){s.ic=0;s.initial=true;note('Initial report • command established')}
  if(a==='follow'&&ic){s.follow=true;note('Follow-up report')}
@@ -157,7 +161,7 @@ function act(c,{a,b,d,l,zone}){
  if(k<0)return c.emit('warn','No available patient for that action. Confirm the finding was reported.')
  u.patient=k;s.people[k].by=u.name
  }
- u.mark="";u.zone=b===u.task&&u.ack?u.dest:destination(b,u);u.started=s.t;u.doing=b;u.status='';u.end=s.t+(b==='Primary search'?100-s.search:jobs[b])+(['Fire attack','Check extension'].includes(b)?s.i*10:0);note('Started '+b+' @ '+u.zone)
+ u.repositioned=false;u.mark="";u.zone=b==='360 size-up'?'Side B':b===u.task&&u.ack?u.dest:destination(b,u);u.started=s.t;u.doing=b;u.status='';u.end=s.t+(b==='Primary search'?100-s.search:jobs[b])+(['Fire attack','Check extension'].includes(b)?s.i*10:0);note('Started '+b+' @ '+u.zone)
  }
 }
 async function main(){
@@ -169,6 +173,7 @@ async function main(){
  origins=cloud?[origin]:(ips.length?ips:['localhost']).map(ip=>'https://'+ip+':8443');await invitations()
  let pem=await require('selfsigned').generate([{name:'commonName',value:'localhost'}],{extensions:[{name:'subjectAltName',altNames:[{type:2,value:'localhost'},...ips.map(ip=>({type:7,ip}))]}]})
  let server=cloud?require('http').createServer(app):require('https').createServer({key:pem.private,cert:pem.cert},app)
+ app.get('/photo-files',(_,res)=>res.json(custom))
  app.use(express.static(__dirname+'/public'))
  io=new (require('socket.io').Server)(server)
  let number=0

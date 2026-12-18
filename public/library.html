@@ -1,0 +1,29 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Photo library • Blue Command</title>
+<style>
+body{background:#0c131c;color:#ecf3ff;font:15px/1.5 system-ui;margin:4% auto;width:min(1160px,92%)}small{color:#88c9ff;font:bold 12px monospace;letter-spacing:1px}h1{margin:4px 0;font-size:36px}p{max-width:780px;color:#b6c8de}a{color:#88c9ff}nav{position:sticky;top:0;background:#0c131cf5;padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}select,button,input{font:inherit;background:#233953;border:0;color:white;padding:10px;border-radius:7px}button{cursor:pointer}button:hover{background:#326091}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:17px}article{border-radius:12px;overflow:hidden;background:#152436}section{padding:14px}h3{margin:4px 0}code{color:#9fe8d4;word-break:break-all}summary{cursor:pointer;margin:12px 0}textarea{background:#0c131c;color:#c1d6ee;width:100%;height:145px;border:0;font:14px/1.5 system-ui}.photo{transform:scale(1.025);aspect-ratio:3/2}.frame{overflow:hidden}
+</style>
+<small>BLUE COMMAND / INSTRUCTOR RESOURCES</small><h1>Photo library</h1><p>Includes drill spoilers. Choose an image and copy its prompt. For consistency, attach the building’s arrival view and the closest matching interior to your image generator. Save one landscape JPEG under the exact filename in <code>public/photos/custom/</code> and restart the server. Use fictional training scenes only.</p>
+<a download href="shot-list.csv">Download all prompts as CSV</a>
+<nav><select id=site aria-label="Building"><option value="">All buildings</option><option>ranch</option><option>duplex</option><option>apartments</option><option>warehouse</option><option>shared</option></select><select id=mode aria-label="Status"><option>Available</option><option>Planned</option><option>All</option></select><input id=query placeholder="Search views"><small id=count></small></nav><main></main>
+<script src="views.js"></script><script>
+const el=id=>document.getElementById(id)
+Promise.all([fetch('/catalog.json').then(x=>x.json()),fetch('/photo-files').then(x=>x.json())]).then(([rows,files])=>{
+function render(){
+const filter=el('query').value.toLowerCase()
+const selected=rows.filter(x=>(!el('site').value||x.site===el('site').value)&&(x.subject+' '+x.filename).toLowerCase().includes(filter)&&(el('mode').value==='All'||(x.ready||files.includes(x.filename))===(el('mode').value==='Available')))
+el('count').textContent=selected.length+' VIEWS'
+document.querySelector('main').innerHTML=selected.map(x=>{
+const local=files.includes(x.filename)
+const image=local?'background:center/cover url(/photos/custom/'+x.filename+')':x.ready?asset(Math.max(0,sites.indexOf(x.site)),x.key):''
+return '<article>'+(image?'<div class=frame><div class=photo style="'+image+'"></div></div>':'')+'<section><small>'+x.site.toUpperCase()+' / '+(local?'CUSTOM':x.ready?'INCLUDED':'PLANNED')+'</small><h3>'+x.subject+'</h3><code>'+x.filename+'</code><details><summary>View prompt</summary><textarea readonly>'+x.prompt+'</textarea></details><button>Copy prompt</button></section></article>'
+}).join('')
+}
+document.querySelector('nav').oninput=render
+document.querySelector('main').onclick=async e=>{
+ if(e.target.tagName!=='BUTTON')return
+ const t=e.target.parentNode.querySelector('textarea')
+ try{await navigator.clipboard.writeText(t.value);e.target.textContent='Copied ✓'}catch{t.parentNode.open=true;t.select()}
+}
+render()
+})
+</script></html>
